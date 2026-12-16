@@ -44,31 +44,61 @@
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
-    <!-- <script>
-        function sortData() {
-            fetch('/sort-files', { method: 'POST' })
+   <script>
+        // function sortData() {
+        //     fetch('/sort-files', { method: 'POST' })
+        // }
+
+        const listContainer = document.querySelector('ul.items');
+        const otherBtn = document.getElementById('otherBtn');
+
+        function iconForType(type) {
+            if (type === 'Folder') return '📁';
+            if (type === 'File') return '📄';
+            return '❓';
         }
 
-        document.querySelectorAll('.clickable-item').forEach(item => {
-            item.addEventListener('click', function() {
-                const path = this.getAttribute('data-path');
-                
-                // Send fetch request directly inside event listener
-                fetch('/process-file', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ item: path }) // Sends key matching Flask's data.get('item')
+        function renderItems(items) {
+            listContainer.innerHTML = '';
+
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'clickable-item';
+                li.setAttribute('data-path', item.path);
+
+                const icon = document.createTextNode(`${iconForType(item.type)} `);
+                const label = document.createTextNode(item.name);
+
+                li.appendChild(icon);
+                li.appendChild(label);
+                listContainer.appendChild(li);
+            });
+        }
+
+        listContainer.addEventListener('click', function (event) {
+            const clickedItem = event.target.closest('.clickable-item');
+            if (!clickedItem || !listContainer.contains(clickedItem)) return;
+
+            const path = clickedItem.getAttribute('data-path');
+
+            fetch('/process-file', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ item: path })
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
                 })
-                .then(response => response.json())
                 .then(data => {
-                    console.log('Success:', data);
+                    renderItems(data.items || []);
+                    if (otherBtn && typeof data.other_btn_disabled === 'boolean') {
+                        otherBtn.disabled = data.other_btn_disabled;
+                    }
                 })
                 .catch(error => console.error('Error:', error));
-            });
         });
-    </script> -->
+    </script>
 
 </body>
 </html>
