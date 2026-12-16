@@ -27,7 +27,7 @@
         <div class="list">
             <ul class="items">
                 {% for item in items %}
-                    <li class="clickable-item" data-path="{{ item.path }}" >
+                    <li class="clickable-item" data-path="{{ item.path }}" data-type="{{ item.type }}">
                         {% if item.type == 'Folder' %}
                             📁
                         {% elif item.type == 'File' %}
@@ -65,6 +65,7 @@
                 const li = document.createElement('li');
                 li.className = 'clickable-item';
                 li.setAttribute('data-path', item.path);
+                li.setAttribute('data-type', item.type);
 
                 const icon = document.createTextNode(`${iconForType(item.type)} `);
                 const label = document.createTextNode(item.name);
@@ -78,9 +79,12 @@
         listContainer.addEventListener('click', function (event) {
             const clickedItem = event.target.closest('.clickable-item');
             if (!clickedItem || !listContainer.contains(clickedItem)) return;
+            if (clickedItem.dataset.type === 'File') return;
+            loadFolder(clickedItem.getAttribute('data-path'));
+        });
 
-            const path = clickedItem.getAttribute('data-path');
-
+        // path = null means "re-read the folder that is already open"
+        function loadFolder(path) {
             fetch('/process-file', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -97,7 +101,11 @@
                     }
                 })
                 .catch(error => console.error('Error:', error));
-        });
+        }
+
+        function refreshList() {
+            loadFolder(null);
+        }
     </script>
 
 </body>

@@ -21,6 +21,7 @@ def createData(data_path):
 
     myFile["name"] = path.basename(Path(data_path))
     myFile["path"] = Path(data_path)
+
     if path.isfile(myFile["path"]):
         print(f"Created Data: {myFile['name']} is a file.", flush=False)
         myFile["type"] = "File"
@@ -32,6 +33,7 @@ def createData(data_path):
 
 def createStack(*data):
     global datas
+
     for item in data:
         if item is None:
             print("Skipping Empty Data...")
@@ -44,6 +46,7 @@ def generateStack(*data):
     print("\n--- Generating Stack ---")
     global datas
     tempList = []
+
     for item in data[0]:
         tempList.append(createData(item))
     else:
@@ -58,25 +61,31 @@ def generateFreshStack(*data):
 
 def generateItemList(base_path):
     global datas
-    if path.exists(Path(base_path)) == False:
+
+    if not base_path or not path.exists(base_path):
+        datas.clear()
         return datas
     else:
         mainPath = Path(base_path)
         if path.isfile(mainPath):
-            datas.append(createData(mainPath))
+            datas = [createData(mainPath)]
             return datas
+
         if path.isdir(mainPath):
-            items = listdir(mainPath)
+            try:
+                items = listdir(mainPath)
+            except OSError as error:
+                print(f"Cannot open {mainPath}: {error}")
+                datas.clear()
+                return datas
             sanitizeList = []
+
             for item in items:
                 sanitizeList.append(Path(mainPath, item))
             generateFreshStack(sanitizeList)
             return datas
 
 
-
 if __name__ == "__main__":
-    # createStack(createData("C:\\Users\\Paperplane\\Documents\\CPET12L-Groupings\\README.md"), createData("C:\\Users\\Paperplane\\Documents\\CPET12L-Groupings\\READMEE.md"))
-    generateStack("C:\\Users\\Paperplane\\Documents\\CPET12L-Groupings\\README.md", "C:\\Users\\Paperplane\\Documents\\CPET12L-Groupings\\READMEE.md","C:\\Users\\Paperplane\\Documents\\")
     for item in get_data():
         print(item["name"])

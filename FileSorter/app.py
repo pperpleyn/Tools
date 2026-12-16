@@ -1,10 +1,11 @@
 from flask import Flask, request, render_template, redirect, url_for, jsonify
 from utils.pathValidator import isValidPath, createDict, sortItemByExtension, sanitizePath, createDir
 from utils.directoryLogic import generateItemList
+from os import path
 
 
 app = Flask(__name__)
-g_path: Path = None
+g_path = None
 
 @app.route('/', methods=['GET', 'POST'])
 def home():
@@ -36,7 +37,8 @@ def process_file():
     selected_item = data.get('item')
 
     print("Received path:", selected_item)
-    g_path = selected_item
+    if selected_item and path.isdir(selected_item):
+        g_path = selected_item
 
     data_list = generateItemList(g_path)
     serializable_items = [
@@ -73,7 +75,8 @@ def sort_files():
 def refresh():
     # print("Refreshing path: " + g_path)
     # sample_list = createDict(g_path)
-    return render_template('base.html', items=data_list, other_btn_disabled=False)
+    data_list = generateItemList(g_path)
+    return render_template('base.html', items=data_list, other_btn_disabled=not data_list)
 
 if __name__ == '__main__':
     app.run(debug=True)
